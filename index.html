@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SchoolFlow | School Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243a}
+header{background:#142c50;color:white;padding:20px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#cbd8eb}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:white;position:sticky;top:0}
+nav button{border:0;padding:11px 14px;border-radius:8px;background:#edf2f8;color:#17243a;cursor:pointer}
+nav button.active{background:#1764d1;color:white}
+main{max-width:1050px;margin:auto;padding:20px}
+h2{margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.card,.panel{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #152b4910;margin-bottom:15px}
+.card p{color:#66758a;margin:0}
+.card h2{font-size:25px;color:#1764d1}
+input,select{padding:12px;border:1px solid #d5deeb;border-radius:7px;width:100%;margin:6px 0 12px}
+.action{background:#1764d1;color:white;border:0;border-radius:7px;padding:12px 17px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:450px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e7edf5}
+.table-wrap{overflow-x:auto}
+.section{display:none}.section.active{display:block}
+small{color:#66758a}
+footer{text-align:center;padding:25px;color:#78869a}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 SchoolFlow</h1>
+<p>Smart School Management System</p>
+</header>
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('students',this)">Students</button>
+<button onclick="show('attendance',this)">Attendance</button>
+<button onclick="show('fees',this)">School Fees</button>
+<button onclick="show('reports',this)">Reports</button>
+</nav>
+<main>
+<section id="dashboard" class="section active">
+<h2>Dashboard</h2>
+<p>Welcome to SchoolFlow!</p>
+<div class="cards">
+<div class="card"><p>Total Students</p><h2 id="total">0</h2></div>
+<div class="card"><p>Attendance Records</p><h2 id="attTotal">0</h2></div>
+<div class="card"><p>Fees Records</p><h2 id="feeTotal">0</h2></div>
+</div>
+<div class="panel"><h3>Getting started</h3><p>Register students, record attendance and keep track of school fee payments.</p></div>
+</section>
+<section id="students" class="section">
+<h2>Student Management</h2>
+<div class="panel">
+<h3>Register a student</h3>
+<form id="studentForm">
+<label>Student name</label><input id="studentName" required placeholder="Enter full name">
+<label>Class</label><input id="studentClass" required placeholder="e.g. Senior 1">
+<label>Parent contact (optional)</label><input id="parentContact" placeholder="Phone number">
+<button class="action">Add Student</button>
+</form>
+</div>
+<div class="panel"><h3>Student List</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Class</th><th>Parent Contact</th></tr></thead><tbody id="studentList"></tbody></table></div></div>
+</section>
+<section id="attendance" class="section">
+<h2>Attendance Management</h2>
+<div class="panel">
+<form id="attendanceForm">
+<label>Student</label><select id="attendanceStudent" required></select>
+<label>Status</label><select id="attendanceStatus"><option>Present</option><option>Absent</option><option>Late</option></select>
+<button class="action">Save Attendance</button>
+</form>
+</div>
+<div class="panel"><h3>Attendance Records</h3><div class="table-wrap"><table><thead><tr><th>Student</th><th>Status</th><th>Date</th></tr></thead><tbody id="attendanceList"></tbody></table></div></div>
+</section>
+<section id="fees" class="section">
+<h2>School Fees Management</h2>
+<div class="panel">
+<form id="feeForm">
+<label>Student</label><select id="feeStudent" required></select>
+<label>Amount paid (UGX)</label><input id="feeAmount" type="number" min="1" required placeholder="e.g. 150000">
+<button class="action">Record Payment</button>
+</form>
+</div>
+<div class="panel"><h3>Payment Records</h3><div class="table-wrap"><table><thead><tr><th>Student</th><th>Amount (UGX)</th><th>Date</th></tr></thead><tbody id="feeList"></tbody></table></div></div>
+</section>
+<section id="reports" class="section">
+<h2>School Reports</h2>
+<div class="cards">
+<div class="card"><p>Registered Students</p><h2 id="rStudents">0</h2></div>
+<div class="card"><p>Attendance Entries</p><h2 id="rAttendance">0</h2></div>
+<div class="card"><p>Total Fees Collected</p><h2 id="rFees">UGX 0</h2></div>
+</div>
+</section>
+</main>
+<footer>SchoolFlow © 2026 | Smart School Management</footer>
+<script>
+const students=[],attendance=[],fees=[];
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');update();
+}
+function update(){
+document.getElementById('total').textContent=students.length;
+document.getElementById('attTotal').textContent=attendance.length;
+document.getElementById('feeTotal').textContent=fees.length;
+document.getElementById('rStudents').textContent=students.length;
+document.getElementById('rAttendance').textContent=attendance.length;
+document.getElementById('rFees').textContent='UGX '+fees.reduce((s,f)=>s+f.amount,0).toLocaleString();
+document.getElementById('studentList').innerHTML=students.map(s=>'<tr><td>'+safe(s.name)+'</td><td>'+safe(s.cls)+'</td><td>'+safe(s.contact||'-')+'</td></tr>').join('');
+document.getElementById('attendanceList').innerHTML=attendance.map(a=>'<tr><td>'+safe(a.name)+'</td><td>'+safe(a.status)+'</td><td>'+a.date+'</td></tr>').join('');
+document.getElementById('feeList').innerHTML=fees.map(f=>'<tr><td>'+safe(f.name)+'</td><td>'+f.amount.toLocaleString()+'</td><td>'+f.date+'</td></tr>').join('');
+const options=students.map((s,i)=>'<option value="'+i+'">'+safe(s.name)+'</option>').join('');
+document.getElementById('attendanceStudent').innerHTML=options;
+document.getElementById('feeStudent').innerHTML=options;
+}
+function safe(value){const d=document.createElement('div');d.textContent=value;return d.innerHTML;}
+document.getElementById('studentForm').addEventListener('submit',e=>{
+e.preventDefault();
+students.push({name:studentName.value.trim(),cls:studentClass.value.trim(),contact:parentContact.value.trim()});
+e.target.reset();update();alert('Student added successfully!');
+});
+document.getElementById('attendanceForm').addEventListener('submit',e=>{
+e.preventDefault();const s=students[+attendanceStudent.value];if(!s)return;
+attendance.push({name:s.name,status:attendanceStatus.value,date:new Date().toLocaleDateString()});
+update();alert('Attendance recorded!');
+});
+document.getElementById('feeForm').addEventListener('submit',e=>{
+e.preventDefault();const s=students[+feeStudent.value];if(!s)return;
+fees.push({name:s.name,amount:Number(feeAmount.value),date:new Date().toLocaleDateString()});
+e.target.reset();update();alert('Payment recorded!');
+});
+update();
+</script>
+</body>
+                       </html>
